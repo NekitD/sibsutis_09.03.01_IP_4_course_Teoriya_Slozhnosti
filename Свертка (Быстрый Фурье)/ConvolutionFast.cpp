@@ -15,9 +15,9 @@ typedef struct complex {
     double image;
 } complex;
 
-void Fast_forward(double f[], complex A_final[], int N, int N_real, int r);
+void Fast_forward(double f[], complex A_final[], int N, int N_real, int r, int& t);
 void FFT_forward_rec(complex in[], complex out[], int N, int& m_counter);
-void Fast_backward(double f[], complex A_final[], int N, int N_real, int r);
+void Fast_backward(double f[], complex A_final[], int N, int N_real, int r, int& t);
 void FFT_backward_rec(complex in[], complex out[], int N, int& m_counter);
 
 int Fill(double*& big, double*& small, int size_b, int size_s);
@@ -102,22 +102,24 @@ int main()
 }
 
 double* Conv(double* a, double* b, int n){
+    int t = 0;
     double* c = new double[n];
     complex ac[n], bc[n];
     complex* cc = new complex[n];
     int r = sqrt(n);
-    Fast_forward(a, ac, n, n, r);
-    Fast_forward(b, bc, n, n, r);
+    Fast_forward(a, ac, n, n, r, t);
+    Fast_forward(b, bc, n, n, r, t);
     cc = ArrayComplexMul(ac, bc, n);
     for(int i = 0; i < n; i++){
         ComplexMulConst(cc[i], (double)n);
     }
-    Fast_backward(c, cc, n, n, r);
+    Fast_backward(c, cc, n, n, r, t);
+    cout << "NUM OF MUL: " << t << endl;
     return c;
 }
 
 
-void Fast_forward(double f[], complex A_final[], int N, int N_real, int r){
+void Fast_forward(double f[], complex A_final[], int N, int N_real, int r, int &t){
     int m_counter = 0;
 
     complex* in = new complex[N_real];
@@ -126,7 +128,7 @@ void Fast_forward(double f[], complex A_final[], int N, int N_real, int r){
         in[i].image = 0;
     }
 
-    FFT_forward_rec(in, A_final, N_real, m_counter);
+    FFT_forward_rec(in, A_final, N_real, t);
 
     for(int i = 0; i < N_real; i++){
         ComplexMulConst(A_final[i], 1.0 / N_real);
@@ -177,11 +179,11 @@ void FFT_forward_rec(complex in[], complex out[], int N, int& m_counter){
     delete[] uneven_next;
 }
 
-void Fast_backward(double f_final[], complex A_final[], int N, int N_real, int r){
+void Fast_backward(double f_final[], complex A_final[], int N, int N_real, int r, int& t){
     int m_counter = 0;
 
     complex* out = new complex[N_real];
-    FFT_backward_rec(A_final, out, N_real, m_counter);
+    FFT_backward_rec(A_final, out, N_real, t);
 
     for(int i = 0; i < N_real; i++){
         f_final[i] = out[i].real;

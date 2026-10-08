@@ -43,6 +43,7 @@ int main()
 }
 
 int* Conv(int* a, int* b, int n){
+    int t = 0;
     int* c = new int[n];
     for(int i = 0; i < n; i++){
         c[i] = 0;
@@ -50,10 +51,12 @@ int* Conv(int* a, int* b, int n){
             for(int l = 0; l <= i; l++){
                 if(k + l == i){
                     c[i] += a[k] * b[l];
+                    t++;
                 }
             }
         }
     }
+    cout << "NUM OF MUL: " << t << endl;
     return c;
 }
 

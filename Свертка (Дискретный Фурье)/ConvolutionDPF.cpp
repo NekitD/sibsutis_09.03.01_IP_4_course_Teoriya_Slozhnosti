@@ -15,8 +15,8 @@ typedef struct complex {
     double image;
 } complex;
 
-void DPF_forward(double f[], complex A[], int N);
-void DPF_backward(double f[], complex A[], int N);
+void DPF_forward(double f[], complex A[], int N, int& t);
+void DPF_backward(double f[], complex A[], int N, int& t);
 int Fill(double*& big, double*& small, int size_b, int size_s);
 double* Conv(double* a, double* b, int n);
 
@@ -99,19 +99,21 @@ double* Conv(double* a, double* b, int n){
     double* c = new double[n];
     complex ac[n], bc[n];
     complex* cc = new complex[n];
-    DPF_forward(a, ac, n);
-    DPF_forward(b, bc, n);
+    int t = 0;
+    DPF_forward(a, ac, n, t);
+    DPF_forward(b, bc, n, t);
     cc = ArrayComplexMul(ac, bc, n);
     for(int i = 0; i < n; i++){
         ComplexMulConst(cc[i], (double)n);
     }
-    DPF_backward(c, cc, n);
+    DPF_backward(c, cc, n, t);
+    cout << "NUM OF MUL: " << t << endl;
     return c;
 }
 
 
-void DPF_forward(double f[], complex A[], int N){
-    int m_counter = 0;
+void DPF_forward(double f[], complex A[], int N, int& t){
+    //int m_counter = 0;
     for(int k = 0; k < N; k++){
         A[k].real = 0;
         A[k].image = 0;
@@ -121,15 +123,16 @@ void DPF_forward(double f[], complex A[], int N){
             e.real = cos(-angle);
             e.image = sin(-angle);
             ComplexMulConst(e, f[j]);
-            m_counter++;
+            //m_counter++;
+            t++;
             ComplexSum(A[k], e);
         }
         ComplexMulConst(A[k], (1.0/N));
     }
     //cout << "Forward mul count = " << m_counter << endl;
 }
-void DPF_backward(double f[], complex A[], int N){
-    int m_counter = 0;
+void DPF_backward(double f[], complex A[], int N, int& t){
+    //int m_counter = 0;
     for(int k = 0; k < N; k++){
         complex new_f;
         new_f.real = 0;
@@ -140,7 +143,8 @@ void DPF_backward(double f[], complex A[], int N){
             e.real = cos(angle);
             e.image = sin(angle);
             ComplexMulComplex(e, A[j]);
-            m_counter++;
+            //m_counter++;
+            t++;
             ComplexSum(new_f, e);
         }
         f[k] = new_f.real;

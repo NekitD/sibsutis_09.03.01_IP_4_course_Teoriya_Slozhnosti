@@ -15,8 +15,8 @@ typedef struct complex {
     double image;
 } complex;
 
-void HalfFast_forward(double f[], complex A2[], int N, int p1, int p2);
-void HalfFast_backward(double f[], complex A2[], int N, int p1, int p2);
+void HalfFast_forward(double f[], complex A2[], int N, int p1, int p2, int& t);
+void HalfFast_backward(double f[], complex A2[], int N, int p1, int p2, int& t);
 int Fill(double*& big, double*& small, int size_b, int size_s);
 double* Conv(double* a, double* b, int n);
 
@@ -104,6 +104,7 @@ int main()
 }
 
 double* Conv(double* a, double* b, int n){
+    int t = 0;
     int p1 = 2;
     int p2 = 1;
     while(p1 * p2 != n){
@@ -112,19 +113,20 @@ double* Conv(double* a, double* b, int n){
     double* c = new double[n];
     complex ac[n], bc[n];
     complex* cc = new complex[n];
-    HalfFast_forward(a, ac, n, p1, p2);
-    HalfFast_forward(b, bc, n, p1, p2);
+
+    HalfFast_forward(a, ac, n, p1, p2, t);
+    HalfFast_forward(b, bc, n, p1, p2, t);
     cc = ArrayComplexMul(ac, bc, n);
     for(int i = 0; i < n; i++){
         ComplexMulConst(cc[i], (double)n);
     }
-    HalfFast_backward(c, cc, n, p1, p2);
+    HalfFast_backward(c, cc, n, p1, p2, t);
     return c;
 }
 
 
-void HalfFast_forward(double f[], complex A2[], int N, int p1, int p2){
-    int m_counter = 0;
+void HalfFast_forward(double f[], complex A2[], int N, int p1, int p2, int& t){
+    //int m_counter = 0;
     complex A1[N];
         
     for(int k1 = 0; k1 < p1; k1++){
@@ -137,12 +139,16 @@ void HalfFast_forward(double f[], complex A2[], int N, int p1, int p2){
                 e.real = cos(-angle);
                 e.image = sin(-angle);
                 ComplexMulConst(e, f[j2 + (p2*j1)]);
-                m_counter++;
+                //m_counter++;
+                t++;
                 ComplexSum(A1[k1*p2 + j2], e);
             }
             ComplexMulConst(A1[k1*p2 + j2], (1.0/p1));      
         } 
     }
+    cout << "A1: " << endl;
+    PrintComplexArray(A1, N);
+    cout << endl;
 
     for(int k1 = 0; k1 < p1; k1++){
         for(int k2 = 0; k2 < p2; k2++){
@@ -154,18 +160,21 @@ void HalfFast_forward(double f[], complex A2[], int N, int p1, int p2){
                 e.real = cos(-angle);
                 e.image = sin(-angle);
                 ComplexMulComplex(e, A1[k1*p2 + j2]);
-                m_counter++;
+                //m_counter++;
+                t++;
                 ComplexSum(A2[k1*p2 + k2], e);
             }
             ComplexMulConst(A2[k1*p2 + k2], (1.0/p2));     
         } 
     }
+    cout << "A2: " << endl;
+    PrintComplexArray(A2, N);
     //cout << "Forward mul count = " << m_counter << endl;
 }
-void HalfFast_backward(double f[], complex A2[], int N, int p1, int p2){
+void HalfFast_backward(double f[], complex A2[], int N, int p1, int p2, int& t){
     int m_counter = 0;
     complex A1[N];
-
+    
     for(int k1 = 0; k1 < p1; k1++){
         for(int j2 = 0; j2 < p2; j2++){
             A1[k1*p2 + j2].real = 0;
@@ -176,11 +185,16 @@ void HalfFast_backward(double f[], complex A2[], int N, int p1, int p2){
                 e.real = cos(angle);
                 e.image = sin(angle);
                 ComplexMulComplex(e, A2[k1*p2 + k2]);
-                m_counter++;
+                //m_counter++;
+                t++;
                 ComplexSum(A1[k1*p2 + j2], e);
             }
         }
     }
+
+    cout << "A1: " << endl;
+    PrintComplexArray(A1, N);
+    cout << endl;
 
     for(int j1 = 0; j1 < p1; j1++){
         for(int j2 = 0; j2 < p2; j2++){
@@ -193,12 +207,16 @@ void HalfFast_backward(double f[], complex A2[], int N, int p1, int p2){
                 e.real = cos(angle);
                 e.image = sin(angle);
                 ComplexMulComplex(e, A1[k1*p2 + j2]);
-                m_counter++;
+                //m_counter++;
+                t++;
                 ComplexSum(new_f, e);
             }
             f[j2 + p2*j1] = new_f.real;                 
         }
     }
+
+    cout << "f: " << endl;
+    PrintArray(f, N);
     //cout << "Backward mul count = " << m_counter << endl;
 }
 
