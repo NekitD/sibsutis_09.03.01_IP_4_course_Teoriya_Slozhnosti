@@ -52,11 +52,12 @@ void PrintArray(double A[], int n){
 }
 
 
-complex* ArrayComplexMul(complex A[], complex B[], int n){
+complex* ArrayComplexMul(complex A[], complex B[], int n, int& t){
     complex* C = new complex[n];
     for(int i = 0; i < n; i++){
         C[i] = A[i];
         ComplexMulComplex(C[i], B[i]);
+        t++;
     }
     return C;
 }
@@ -116,7 +117,7 @@ double* Conv(double* a, double* b, int n){
 
     HalfFast_forward(a, ac, n, p1, p2, t);
     HalfFast_forward(b, bc, n, p1, p2, t);
-    cc = ArrayComplexMul(ac, bc, n);
+    cc = ArrayComplexMul(ac, bc, n, t);
     for(int i = 0; i < n; i++){
         ComplexMulConst(cc[i], (double)n);
     }
