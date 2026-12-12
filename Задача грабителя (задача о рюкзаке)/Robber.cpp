@@ -5,17 +5,14 @@ using namespace std;
 
 int main() {
     const int COL = 3;
-    int w[COL] = {3, 5, 7};
-    int v[COL] = {8, 14, 20};
-    string names[COL] = {
-        "a(3kg,8r)", 
-        "b(5kg,14r)", 
-        "c(7kg,20r)"};
+    int w[COL] = {3, 5, 8};
+    int v[COL] = {8, 14, 23};
+    string names[COL] = {"a(3kg,8r)", "b(5kg,14r)", "c(8kg,23r)"};
 
     int M = 5000000;
 
     cout << "==================================================" << endl;
-    cout << "backpack M = " << M << " kg" << endl;
+    cout << "M = " << M << " kg" << endl;
     cout << "==================================================" << endl;
     cout << endl;
 
@@ -56,10 +53,6 @@ int main() {
         }
         R[i] = best;
         output[i] += "  => R[" + to_string(i) + "] = " + to_string(best);
-        if(bestItem >= 0) 
-        {
-            output[i] += " (added " + names[bestItem] + ")";
-        }
     }
 
     vector<int> count(COL, 0); 
